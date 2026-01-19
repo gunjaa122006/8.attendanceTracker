@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHARUSAT Attendance Tracker - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .output {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-style: italic;
+        }
+        .percentage {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .good { background: #d4edda; color: #155724; }
+        .warning { background: #fff3cd; color: #856404; }
+        .danger { background: #f8d7da; color: #721c24; }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 CHARUSAT University Attendance Tracker</h1>
+        
+        <!-- Example 1: View Students -->
+        <div class="card">
+            <h2>📚 Example 1: View All Students</h2>
+            <p><strong>What it does:</strong> Shows list of all students enrolled in the system</p>
+            <div class="button-group">
+                <button onclick="getStudents()">🔍 Get Students</button>
+            </div>
+            <div id="students-output" class="output" style="display:none;"></div>
+        </div>
+
+        <!-- Example 2: Student Attendance -->
+        <div class="card">
+            <h2>📊 Example 2: Check Student Attendance</h2>
+            <p><strong>What it does:</strong> Shows attendance percentage for a specific student across all courses</p>
+            <div class="button-group">
+                <button onclick="getStudentAttendance(1, 'Raj Patel')">👨‍🎓 Raj Patel's Attendance</button>
+                <button onclick="getStudentAttendance(2, 'Priya Shah')">👩‍🎓 Priya Shah's Attendance</button>
+                <button onclick="getStudentAttendance(4, 'Neha Mehta')">👩‍🎓 Neha Mehta's Attendance</button>
+            </div>
+            <div id="attendance-output" class="output" style="display:none;"></div>
+        </div>
+
+        <!-- Example 3: Section Report -->
+        <div class="card">
+            <h2>📋 Example 3: Section-wise Report</h2>
+            <p><strong>What it does:</strong> Shows attendance summary for all students in a course section</p>
+            <div class="button-group">
+                <button onclick="getSectionReport(1, 'DBMS Section A')">📘 DBMS Section A</button>
+                <button onclick="getSectionReport(2, 'DBMS Section B')">📗 DBMS Section B</button>
+                <button onclick="getSectionReport(3, 'Software Engg.')">📙 Software Engineering</button>
+            </div>
+            <div id="section-output" class="output" style="display:none;"></div>
+        </div>
+
+        <!-- Example 4: Mark Attendance -->
+        <div class="card">
+            <h2>✅ Example 4: Mark Attendance (Faculty Action)</h2>
+            <p><strong>What it does:</strong> Faculty can mark which students were present/absent in a lecture</p>
+            <div class="button-group">
+                <button onclick="showMarkAttendanceDemo()">📝 Simulate Marking Attendance</button>
+            </div>
+            <div id="mark-output" class="output" style="display:none;"></div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="card">
+            <h2>🔄 How This System Works</h2>
+            <div style="line-height: 1.8;">
+                <p><strong>1. INPUT (What goes in):</strong></p>
+                <ul style="margin: 10px 0 10px 30px;">
+                    <li>Student information (name, enrollment number, program)</li>
+                    <li>Course details (course code, name, sections)</li>
+                    <li>Lecture information (date, time, topic)</li>
+                    <li>Attendance records (present/absent for each student)</li>
+                </ul>
+                
+                <p style="margin-top: 20px;"><strong>2. PROCESSING (What happens):</strong></p>
+                <ul style="margin: 10px 0 10px 30px;">
+                    <li>Stores data in PostgreSQL database</li>
+                    <li>Automatically calculates attendance percentages</li>
+                    <li>Maintains audit logs for corrections</li>
+                    <li>Enforces eligibility rules (75% minimum)</li>
+                </ul>
+                
+                <p style="margin-top: 20px;"><strong>3. OUTPUT (What you get):</strong></p>
+                <ul style="margin: 10px 0 10px 30px;">
+                    <li>Student-wise attendance reports</li>
+                    <li>Course-wise attendance summaries</li>
+                    <li>Defaulter lists (students below 75%)</li>
+                    <li>Correction history and audit trails</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:4000/api';
+
+        function getPercentageClass(percentage) {
+            if (percentage >= 75) return 'good';
+            if (percentage >= 60) return 'warning';
+            return 'danger';
+        }
+
+        async function getStudents() {
+            const output = document.getElementById('students-output');
+            output.style.display = 'block';
+            output.innerHTML = '<p class="loading">Loading students...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE}/students?limit=10`);
+                const data = await response.json();
+                
+                let html = '<table><tr><th>Enrollment No</th><th>Name</th><th>Program</th><th>Semester</th></tr>';
+                data.data.students.forEach(student => {
+                    html += `<tr>
+                        <td>${student.enrollment_number}</td>
+                        <td>${student.first_name} ${student.last_name}</td>
+                        <td>${student.program}</td>
+                        <td>${student.semester}</td>
+                    </tr>`;
+                });
+                html += '</table>';
+                
+                output.innerHTML = html;
+            } catch (error) {
+                output.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+
+        async function getStudentAttendance(studentId, studentName) {
+            const output = document.getElementById('attendance-output');
+            output.style.display = 'block';
+            output.innerHTML = `<p class="loading">Loading attendance for ${studentName}...</p>`;
+
+            try {
+                const response = await fetch(`${API_BASE}/attendance/student/${studentId}`);
+                const data = await response.json();
+                
+                let html = `<h3 style="margin-bottom: 15px;">📊 ${studentName}'s Attendance Report</h3>`;
+                html += '<table><tr><th>Course Code</th><th>Course Name</th><th>Total Lectures</th><th>Present</th><th>Absent</th><th>Percentage</th></tr>';
+                
+                data.data.forEach(course => {
+                    const percentClass = getPercentageClass(course.attendance_percentage);
+                    html += `<tr>
+                        <td><strong>${course.course_code}</strong></td>
+                        <td>${course.course_name}</td>
+                        <td>${course.total_lectures}</td>
+                        <td style="color: green;">${course.present_count}</td>
+                        <td style="color: red;">${course.absent_count}</td>
+                        <td><span class="percentage ${percentClass}">${course.attendance_percentage}%</span></td>
+                    </tr>`;
+                });
+                html += '</table>';
+                
+                output.innerHTML = html;
+            } catch (error) {
+                output.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+
+        async function getSectionReport(sectionId, sectionName) {
+            const output = document.getElementById('section-output');
+            output.style.display = 'block';
+            output.innerHTML = `<p class="loading">Loading report for ${sectionName}...</p>`;
+
+            try {
+                const response = await fetch(`${API_BASE}/attendance/section/${sectionId}/summary`);
+                const data = await response.json();
+                
+                let html = `<h3 style="margin-bottom: 15px;">📋 ${sectionName} - Attendance Report</h3>`;
+                html += '<table><tr><th>Enrollment No</th><th>Student Name</th><th>Total Lectures</th><th>Present</th><th>Absent</th><th>Percentage</th></tr>';
+                
+                data.data.forEach(student => {
+                    const percentClass = getPercentageClass(student.attendance_percentage);
+                    html += `<tr>
+                        <td>${student.enrollment_number}</td>
+                        <td>${student.first_name} ${student.last_name}</td>
+                        <td>${student.total_lectures}</td>
+                        <td style="color: green;">${student.present_count}</td>
+                        <td style="color: red;">${student.absent_count}</td>
+                        <td><span class="percentage ${percentClass}">${student.attendance_percentage}%</span></td>
+                    </tr>`;
+                });
+                html += '</table>';
+                
+                const defaulters = data.data.filter(s => s.attendance_percentage < 75);
+                if (defaulters.length > 0) {
+                    html += `<p style="margin-top: 15px; color: #721c24; background: #f8d7da; padding: 10px; border-radius: 5px;">
+                        ⚠️ <strong>${defaulters.length} student(s) below 75% attendance threshold</strong>
+                    </p>`;
+                }
+                
+                output.innerHTML = html;
+            } catch (error) {
+                output.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+
+        function showMarkAttendanceDemo() {
+            const output = document.getElementById('mark-output');
+            output.style.display = 'block';
+            
+            const html = `
+                <h3>📝 How Faculty Marks Attendance</h3>
+                <p style="margin: 15px 0;"><strong>Faculty Input (JSON data sent to API):</strong></p>
+                <pre style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; overflow-x: auto;">
+{
+  "lecture_id": 1,
+  "marked_by": 1,
+  "attendanceRecords": [
+    { "student_id": 1, "status": "present" },
+    { "student_id": 2, "status": "absent", "remarks": "Medical leave" },
+    { "student_id": 3, "status": "present" },
+    { "student_id": 4, "status": "present" },
+    { "student_id": 5, "status": "absent" }
+  ]
+}</pre>
+                <p style="margin: 15px 0;"><strong>System Output (What happens):</strong></p>
+                <ul style="margin-left: 30px; line-height: 1.8;">
+                    <li>✅ Records saved to database</li>
+                    <li>📊 Attendance percentages automatically updated</li>
+                    <li>📝 Timestamp recorded for audit trail</li>
+                    <li>🔔 System can trigger alerts for low attendance</li>
+                </ul>
+                <div style="margin-top: 15px; padding: 15px; background: #d4edda; border-left: 4px solid #28a745; border-radius: 5px;">
+                    <strong>✅ Success!</strong> Attendance marked for 5 students in lecture session #1
+                </div>
+            `;
+            
+            output.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
